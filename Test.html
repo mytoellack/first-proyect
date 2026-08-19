@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda Básica</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f9f9f9; }
+    .contenedor { display: flex; gap: 20px; }
+    
+    /* Productos */
+    .productos-grid { display: flex; gap: 15px; flex: 2; }
+    .card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; text-align: center; width: 100%; }
+    .card button { background: #28a745; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; }
+    
+    /* Carrito */
+    .carrito { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; flex: 1; }
+    .item-carrito { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <h1>Catálogo Corto</h1>
+
+  <div class="contenedor">
+    <!-- Lista de 3 Productos -->
+    <div class="productos-grid" id="productos"></div>
+
+    <!-- Carrito -->
+    <div class="carrito">
+      <h2>Carrito</h2>
+      <div id="lista-carrito">
+        <p>El carrito está vacío.</p>
+      </div>
+      <hr>
+      <h3>Total: $<span id="total">0</span></h3>
+    </div>
+  </div>
+
+  <script>
+    // 1. Los 3 productos exactos
+    const productos = [
+      { id: 1, nombre: "Mouse Gamer", precio: 20 },
+      { id: 2, nombre: "Teclado", precio: 45 },
+      { id: 3, nombre: "Audífonos", precio: 35 }
+    ];
+
+    let carrito = [];
+
+    // 2. Renderizar los 3 productos en pantalla
+    function mostrarProductos() {
+      const contenedor = document.getElementById("productos");
+      contenedor.innerHTML = productos.map(p => `
+        <div class="card">
+          <h3>${p.nombre}</h3>
+          <p><strong>$${p.precio}</strong></p>
+          <button onclick="agregarAlCarrito(${p.id})">Agregar</button>
+        </div>
+      `).join("");
+    }
+
+    // 3. Agregar producto al carrito
+    function agregarAlCarrito(id) {
+      const prod = productos.find(p => p.id === id);
+      carrito.push(prod);
+      actualizarCarrito();
+    }
+
+    // 4. Dibujar el carrito y calcular el total
+    function actualizarCarrito() {
+      const lista = document.getElementById("lista-carrito");
+      const totalEl = document.getElementById("total");
+
+      if (carrito.length === 0) {
+        lista.innerHTML = "<p>El carrito está vacío.</p>";
+        totalEl.innerText = "0";
+        return;
+      }
+
+      lista.innerHTML = carrito.map(item => `
+        <div class="item-carrito">
+          <span>${item.nombre}</span>
+          <span>$${item.precio}</span>
+        </div>
+      `).join("");
+
+      // Sumar total
+      const total = carrito.reduce((sum, item) => sum + item.precio, 0);
+      totalEl.innerText = total;
+    }
+
+    // Cargar al iniciar
+    mostrarProductos();
+  </script>
+
+</body>
+</html>
