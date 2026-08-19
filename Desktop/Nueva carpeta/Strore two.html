@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda Básica</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { padding: 20px; background: #f4f4f9; margin: 0; }
+    .contenedor { display: flex; gap: 20px; max-width: 900px; margin: 0 auto; flex-wrap: wrap; }
+    
+    /* Productos */
+    .productos-grid { display: flex; gap: 15px; flex: 2; min-width: 300px; }
+    .card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; text-align: center; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .card button { background: #007bff; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; }
+    .card button:hover { background: #0056b3; }
+    
+    /* Carrito */
+    .carrito { background: white; padding: 20px; border-radius: 8px; border: 1px solid #ddd; flex: 1; min-width: 280px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .item-carrito { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+    .btn-eliminar { background: #dc3545; color: white; border: none; padding: 2px 6px; border-radius: 3px; cursor: pointer; }
+    .btn-comprar { background: #28a745; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; }
+    .btn-comprar:hover { background: #218838; }
+
+    /* Mensaje de confirmación */
+    .mensaje-exito {
+      display: none;
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 style="text-align: center;">Tienda en Línea</h1>
+
+  <div class="contenedor">
+    <!-- Catálogo con los 3 Productos -->
+    <div class="productos-grid" id="productos"></div>
+
+    <!-- Carrito -->
+    <div class="carrito">
+      <h2>Carrito de Compras</h2>
+      <div id="lista-carrito">
+        <p style="color: #777;">El carrito está vacío.</p>
+      </div>
+      <hr>
+      <h3>Total: $<span id="total">0</span></h3>
+      <button class="btn-comprar" onclick="procesarCompra()">Finalizar Compra</button>
+
+      <!-- Aquí se muestra la confirmación al comprar -->
+      <div class="mensaje-exito" id="mensajeExito"></div>
+    </div>
+  </div>
+
+  <script>
+    const productos = [
+      { id: 1, nombre: "Mouse Gamer", precio: 20 },
+      { id: 2, nombre: "Teclado Mecánico", precio: 45 },
+      { id: 3, nombre: "Audífonos HD", precio: 35 }
+    ];
+
+    let carrito = [];
+
+    // Mostrar catálogo
+    function mostrarProductos() {
+      const contenedor = document.getElementById("productos");
+      contenedor.innerHTML = productos.map(p => `
+        <div class="card">
+          <h3>${p.nombre}</h3>
+          <p><strong>$${p.precio}</strong></p>
+          <button onclick="agregarAlCarrito(${p.id})">Agregar</button>
+        </div>
+      `).join("");
+    }
+
+    // Agregar producto
+    function agregarAlCarrito(id) {
+      // Ocultar mensaje previo si vuelven a agregar productos
+      document.getElementById("mensajeExito").style.display = "none";
+
+      const itemExistente = carrito.find(item => item.id === id);
+
+      if (itemExistente) {
+        itemExistente.cantidad++;
+      } else {
+        const prod = productos.find(p => p.id === id);
+        carrito.push({ ...prod, cantidad: 1 });
+      }
+
+      actualizarCarrito();
+    }
+
+    // Eliminar producto
+    function eliminarDelCarrito(id) {
+      const index = carrito.findIndex(item => item.id === id);
+      if (index !== -1) {
+        if (carrito[index].cantidad > 1) {
+          carrito[index].cantidad--;
+        } else {
+          carrito.splice(index, 1);
+        }
+      }
+      actualizarCarrito();
+    }
+
+    // Actualizar pantalla del carrito
+    function actualizarCarrito() {
+      const lista = document.getElementById("lista-carrito");
+      const totalEl = document.getElementById("total");
+
+      if (carrito.length === 0) {
+        lista.innerHTML = "<p style='color: #777;'>El carrito está vacío.</p>";
+        totalEl.innerText = "0";
+        return;
+      }
+
+      lista.innerHTML = carrito.map(item => `
+        <div class="item-carrito">
+          <div>
+            <strong>${item.nombre}</strong><br>
+            <small>$${item.precio} x ${item.cantidad}</small>
+          </div>
+          <div>
+            <strong>$${item.precio * item.cantidad}</strong>
+            <button class="btn-eliminar" onclick="eliminarDelCarrito(${item.id})">x</button>
+          </div>
+        </div>
+      `).join("");
+
+      const total = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+      totalEl.innerText = total;
+    }
+
+    // Procesar la compra sin modal ni PDF
+    function procesarCompra() {
+      if (carrito.length === 0) {
+        alert("El carrito está vacío. Agrega al menos un producto.");
+        return;
+      }
+
+      // Calcular el total final antes de vaciar
+      const totalPagado = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+
+      // Mostrar mensaje de confirmación
+      const mensajeEl = document.getElementById("mensajeExito");
+      mensajeEl.innerHTML = `¡Gracias por tu compra! 🎉<br>El total pagado fue: <strong>$${totalPagado}</strong>`;
+      mensajeEl.style.display = "block";
+
+      // Vaciar carrito
+      carrito = [];
+      actualizarCarrito();
+    }
+
+    // Inicializar
+    mostrarProductos();
+  </script>
+
+</body>
+</html>
